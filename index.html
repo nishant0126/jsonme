@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jsonme — JSON Editor</title>
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">{ }</span>
+        <h1>jsonme</h1>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="JSON Editor Actions">
+        <div class="toolbar-group">
+          <button id="btn-format" class="btn btn-primary" title="Format / Prettify JSON (Ctrl+Shift+F)">Format</button>
+          <select id="indent-select" class="select" aria-label="Indentation size" title="Indentation">
+            <option value="2" selected>2 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab</option>
+          </select>
+          <button id="btn-minify" class="btn" title="Minify JSON">Minify</button>
+          <button id="btn-sort" class="btn" title="Sort object keys alphabetically">Sort Keys</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="btn-sample" class="btn" title="Load sample JSON">Sample</button>
+          <label for="file-input" class="btn" title="Import a .json file">Import</label>
+          <input id="file-input" type="file" accept=".json,application/json" hidden />
+          <button id="btn-export" class="btn" title="Download as .json file">Export</button>
+          <button id="btn-copy" class="btn" title="Copy JSON to clipboard">Copy</button>
+          <button id="btn-clear" class="btn btn-danger" title="Clear editor">Clear</button>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="btn-theme" class="btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">Theme</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="pane editor-pane" aria-label="Raw JSON Editor">
+        <div class="pane-header">
+          <span class="pane-title">Raw JSON</span>
+          <span id="cursor-pos" class="pane-meta">Ln 1, Col 1</span>
+        </div>
+        <div class="editor-container">
+          <div id="line-numbers" class="line-numbers" aria-hidden="true">1</div>
+          <textarea
+            id="json-input"
+            class="json-textarea"
+            spellcheck="false"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            placeholder="Paste or type your JSON here..."
+            aria-label="JSON input"
+          ></textarea>
+        </div>
+      </section>
+
+      <section class="pane tree-pane" aria-label="JSON Inspector">
+        <div class="pane-header">
+          <div class="pane-tabs" role="tablist" aria-label="Inspector views">
+            <button id="tab-tree" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-tree">Tree View</button>
+            <button id="tab-extract" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-extract">Extract Values</button>
+          </div>
+          <div id="tree-controls" class="tree-controls">
+            <input
+              id="tree-search"
+              class="search-input"
+              type="search"
+              placeholder="Filter keys or values..."
+              aria-label="Filter tree"
+            />
+            <button id="btn-expand-all" class="btn btn-sm" title="Expand all nodes">Expand All</button>
+            <button id="btn-collapse-all" class="btn btn-sm" title="Collapse all nodes">Collapse All</button>
+          </div>
+        </div>
+
+        <div id="panel-tree" class="tab-panel active" role="tabpanel" aria-labelledby="tab-tree">
+          <div id="tree-output" class="tree-output" role="tree"></div>
+        </div>
+
+        <div id="panel-extract" class="tab-panel" role="tabpanel" aria-labelledby="tab-extract" hidden>
+          <div class="extract-toolbar">
+            <div class="extract-input-row">
+              <input
+                id="extract-field-input"
+                class="extract-input"
+                type="text"
+                list="extract-field-suggestions"
+                placeholder="Field name or path (e.g. name, users.email)"
+                aria-label="Field name or path to extract"
+              />
+              <datalist id="extract-field-suggestions"></datalist>
+              <button id="btn-extract" class="btn btn-primary btn-sm">Extract</button>
+            </div>
+            <div class="extract-options-row">
+              <label class="checkbox-label">
+                <input id="extract-unique" type="checkbox" />
+                <span>Unique only</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="extract-skip-null" type="checkbox" />
+                <span>Skip null</span>
+              </label>
+              <div class="extract-actions">
+                <button id="btn-copy-extracted-json" class="btn btn-sm" title="Copy values as JSON array">Copy JSON</button>
+                <button id="btn-copy-extracted-lines" class="btn btn-sm" title="Copy values one per line">Copy Lines</button>
+              </div>
+            </div>
+            <div id="extract-summary" class="extract-summary">Enter a field name or path above to list its values.</div>
+          </div>
+          <div id="extract-results" class="extract-results"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <div class="status-left">
+        <span id="validation-badge" class="status-badge valid">Valid JSON</span>
+        <span id="error-message" class="error-message"></span>
+      </div>
+      <div class="status-right">
+        <span id="selected-path" class="status-item path-pill" title="Click a node in Tree View to inspect its JSONPath">$</span>
+        <span id="stats-bytes" class="status-item">0 B</span>
+        <span id="stats-keys" class="status-item">0 keys</span>
+        <span id="stats-depth" class="status-item">depth 0</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
